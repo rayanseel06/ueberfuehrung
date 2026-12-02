@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1f24">
+<meta name="theme-color" content="#2f6f4e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,230 +13,278 @@
 <meta name="apple-mobile-web-app-title" content="Überführung">
 <title>Überführung – Touren &amp; Buchhaltung</title>
 <style>
-@font-face { font-family: "Archivo"; font-weight: 100 900; font-display: swap; src: url("fonts/archivo-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Archivo"; font-weight: 100 900; font-display: swap; src: url("fonts/archivo-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Archivo Narrow"; font-weight: 400 700; font-display: swap; src: url("fonts/archivo-narrow-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
 
+/* Straßenatlas: Kartenpapier, Waldgrün-Umschlag, Straßengelb, Autobahnrot, Gewässerblau */
 :root {
-  --pylon: #1b1f24; --pylon-2: #262b33; --pylon-3: #333943; --pylon-ink: #eef0f2; --pylon-mute: #a3a9b2;
-  --led-amber: #ffb43a; --led-green: #4fe08f; --led-red: #ff6b5e;
-  --ground: #e2e4e6; --surface: #fbfbfc; --sunken: #f1f3f5; --line: #d6dade; --line-2: #bec4cb;
-  --ink: #1a1c1f; --ink-2: #4f555d; --ink-3: #5a5f67;
-  --amber: #9a5a00; --amber-tint: #fdf0d9; --green: #17703f; --green-tint: #e2f3e8; --red: #ad2a1f; --red-tint: #fbe4e1;
-  --radius: 10px; --radius-s: 7px;
-  --shadow: 0 1px 2px rgba(27,31,36,.06), 0 4px 14px rgba(27,31,36,.06);
-  --font: "Archivo", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
-  --digits: "Archivo Narrow", "Archivo", ui-sans-serif, sans-serif;
+  --paper: #fbfaf5; --sheet: #ffffff; --edge: #e4e1d4; --edge-2: #d3cfbe; --sunken: #f4f2e9;
+  --forest: #2f6f4e; --forest-2: #285f43; --forest-3: #3d8360; --forest-ink: #f3f7f1; --forest-mute: #dbe9df;
+  --road: #f2c200; --road-2: #e0b300; --autobahn: #d6452b; --water: #2d5d8a;
+  --ink: #20262b; --ink-2: #545b61; --ink-3: #6b7176;
+  --green: #2f6f4e; --green-tint: #e4f0e8; --red: #b8452b; --red-tint: #fbe7e1; --amber: #8a6400; --amber-tint: #fdf3cf;
+  --radius: 14px; --radius-s: 10px;
+  --shadow: 0 1px 2px rgba(32,38,43,.05), 0 3px 10px rgba(32,38,43,.05);
+  --font: "Hanken Grotesk", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
   --ease: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--ground); font-variant-numeric: tabular-nums; }
-::selection { background: var(--led-amber); color: var(--pylon); }
-:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
-* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
-a { color: var(--amber); text-underline-offset: 3px; }
-h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
-h1 { font-size: 1.6rem; font-weight: 700; }
-h2 { font-size: 1.15rem; font-weight: 650; }
-h3 { font-size: 0.98rem; font-weight: 650; }
+body { margin: 0; font-family: var(--font); font-size: 15.5px; line-height: 1.5; color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums; }
+::selection { background: var(--road); color: var(--ink); }
+:focus-visible { outline: 2.5px solid var(--water); outline-offset: 2px; border-radius: 6px; }
+* { scrollbar-width: thin; scrollbar-color: var(--edge-2) transparent; }
+a { color: var(--water); text-underline-offset: 3px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: 1.85rem; font-weight: 800; }
+h2 { font-size: 1.12rem; font-weight: 750; }
+h3 { font-size: 1rem; font-weight: 700; }
 p { margin: 0; }
 .mute { color: var(--ink-2); }
-.small { font-size: 0.85rem; }
+.small { font-size: 0.86rem; }
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .right { text-align: right; }
 svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-/* ---------- Shell ---------- */
-.shell { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
-.rail { background: var(--pylon); color: var(--pylon-ink); padding: 22px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 22px; }
+/* ---------- Atlas-Umschlag ---------- */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.rail { background: var(--forest); color: var(--forest-ink); padding: 26px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 26px; }
 .brand { padding: 0 10px; }
-.brand b { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.01em; }
-.brand span { font-size: 0.8rem; color: var(--pylon-mute); }
-.nav { display: flex; flex-direction: column; gap: 2px; }
-.nav button { all: unset; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-s); color: var(--pylon-mute); font-weight: 550; cursor: pointer; transition: background .18s var(--ease), color .18s var(--ease); }
-.nav button:hover { background: var(--pylon-2); color: var(--pylon-ink); }
-.nav button[aria-current="page"] { background: var(--pylon-3); color: var(--pylon-ink); }
-.nav button[aria-current="page"] svg { color: var(--led-amber); }
-.nav button:focus-visible { outline: 2px solid var(--led-amber); outline-offset: 0; }
-.main { padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1240px; width: 100%; }
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
-.page-head p { margin-top: 4px; }
+.brand b { display: block; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+.brand span { font-size: 0.82rem; color: var(--forest-mute); }
+.nav { display: flex; flex-direction: column; gap: 3px; }
+.nav button { all: unset; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: var(--radius-s); color: var(--forest-mute); font-weight: 600; cursor: pointer; transition: background .18s var(--ease), color .18s var(--ease); }
+.nav button:hover { background: var(--forest-2); color: var(--forest-ink); }
+.nav button[aria-current="page"] { background: var(--forest-ink); color: var(--forest); }
+.nav button[aria-current="page"] svg { color: var(--autobahn); }
+.nav button:focus-visible { outline: 2.5px solid var(--road); outline-offset: 0; }
+.main { padding: 34px clamp(16px, 3.4vw, 48px) 64px; max-width: 1240px; width: 100%; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
+.page-head p { margin-top: 6px; max-width: 62ch; }
 .tabbar { display: none; }
 
-/* ---------- Preistafel (Signatur) ---------- */
-.tafel { background: var(--pylon); color: var(--pylon-ink); border-radius: var(--radius); padding: 6px 18px 10px; box-shadow: 0 2px 4px rgba(27,31,36,.18), 0 12px 28px rgba(27,31,36,.16); position: relative; }
-.tafel-head { display: flex; justify-content: space-between; align-items: center; gap: 4px 14px; flex-wrap: wrap; padding: 10px 0 8px; border-bottom: 1px solid var(--pylon-3); font-size: 0.8rem; color: var(--pylon-mute); font-weight: 550; letter-spacing: 0.02em; }
-.tafel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--pylon-2); }
+/* ---------- Kartenblatt mit den Zahlen ---------- */
+.tafel { background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius); padding: 4px 18px 12px; box-shadow: var(--shadow); position: relative; }
+.tafel-head { display: flex; justify-content: space-between; align-items: center; gap: 4px 14px; flex-wrap: wrap; padding: 12px 0 10px; border-bottom: 1px solid var(--edge); font-size: 0.86rem; color: var(--ink-2); font-weight: 650; }
+.tafel-head span:first-child { color: var(--ink); font-weight: 750; font-size: 0.95rem; }
+.tafel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--sunken); }
 .tafel-row:last-child { border-bottom: 0; }
-.tafel-row .lbl { font-size: 0.86rem; color: var(--pylon-ink); font-weight: 550; }
-.tafel-row .lbl small { display: block; color: var(--pylon-mute); font-weight: 400; font-size: 0.76rem; }
-.led { font-family: var(--digits); font-weight: 700; font-size: 2.1rem; line-height: 1; letter-spacing: -0.01em; color: var(--led-amber); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.led.s { font-size: 1.45rem; }
-.led.l { font-size: 3rem; }
-.led.xl { font-size: 3.6rem; }
-.tafel-lead { padding: 16px 0 14px; border-bottom: 1px solid var(--pylon-2); }
+.tafel-row .lbl { font-size: 0.92rem; color: var(--ink); font-weight: 600; }
+.tafel-row .lbl small { display: block; color: var(--ink-3); font-weight: 400; font-size: 0.8rem; }
+.led { font-weight: 800; font-size: 1.9rem; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.led.s { font-size: 1.3rem; font-weight: 750; }
+.led.l { font-size: 2.6rem; }
+.led.xl { font-size: 3.1rem; }
+.tafel-lead { padding: 16px 0 14px; border-bottom: 1px solid var(--sunken); }
 .tafel-lead .bar { margin-top: 12px; }
-.lead-sub { display: block; margin-top: 6px; font-size: 0.8rem; color: var(--pylon-mute); }
-.led.good { color: var(--led-green); }
-.led.bad { color: var(--led-red); }
-.led.dim { color: var(--pylon-mute); }
-.led sup { font-size: 0.5em; vertical-align: 0.55em; margin-left: 1px; }
-.verdict { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; padding: 10px 12px; border-radius: var(--radius-s); font-weight: 650; }
-.verdict.good { background: rgba(79,224,143,.12); color: var(--led-green); }
-.verdict.bad { background: rgba(255,107,94,.12); color: var(--led-red); }
+.lead-sub { display: block; margin-top: 6px; font-size: 0.84rem; color: var(--ink-2); }
+.led.good { color: var(--green); }
+.led.bad { color: var(--red); }
+.led.dim { color: var(--ink-3); }
+.led sup { font-size: 0.5em; vertical-align: 0.6em; margin-left: 1px; }
+.verdict { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 11px 13px; border-radius: var(--radius-s); font-weight: 650; }
+.verdict.good { background: var(--green-tint); color: var(--green); }
+.verdict.bad { background: var(--red-tint); color: var(--red); }
 
 /* ---------- Flächen ---------- */
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
-.panel + .panel { margin-top: 16px; }
+.panel { background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.panel + .panel { margin-top: 18px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-.grid { display: grid; gap: 16px; }
+.grid { display: grid; gap: 18px; }
 .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g-side { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; }
 .g-dash { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); align-items: start; }
-.stack { display: flex; flex-direction: column; gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .spacer { flex: 1; }
 
-/* ---------- Controls ---------- */
-.btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--radius-s); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: background .16s var(--ease), border-color .16s var(--ease), transform .12s var(--ease); white-space: nowrap; }
+/* ---------- Bedienelemente ---------- */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--edge-2); background: var(--sheet); color: var(--ink); font: inherit; font-weight: 650; font-size: 0.93rem; cursor: pointer; transition: background .16s var(--ease), border-color .16s var(--ease), transform .12s var(--ease), box-shadow .16s var(--ease); white-space: nowrap; }
 .btn:hover { background: var(--sunken); border-color: var(--ink-3); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.primary { background: var(--pylon); color: var(--pylon-ink); border-color: var(--pylon); }
-.btn.primary:hover { background: var(--pylon-3); }
-.btn.primary svg { color: var(--led-amber); }
+.btn.primary { background: var(--road); color: var(--ink); border-color: var(--road-2); box-shadow: 0 1px 0 var(--road-2), 0 3px 8px rgba(224,179,0,.25); }
+.btn.primary:hover { background: #f7cd1c; }
+.btn.primary svg { color: var(--ink); }
 .btn.ghost { border-color: transparent; background: transparent; }
 .btn.ghost:hover { background: var(--sunken); }
+.btn.danger { color: var(--red); }
 .btn.danger:hover { color: var(--red); border-color: var(--red); background: var(--red-tint); }
-.btn.icon { width: 34px; height: 34px; padding: 0; justify-content: center; }
-.btn.sm { height: 32px; padding: 0 10px; font-size: 0.84rem; }
-label.f { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.btn.icon { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 10px; }
+.btn.sm { height: 34px; padding: 0 12px; font-size: 0.86rem; border-radius: 10px; }
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; font-weight: 650; color: var(--ink-2); min-width: 0; }
 label.f small { font-weight: 400; color: var(--ink-3); }
-input, select, textarea { font: inherit; font-size: 0.95rem; color: var(--ink); background: #fff; border: 1px solid var(--line-2); border-radius: var(--radius-s); height: 40px; padding: 0 11px; width: 100%; min-width: 0; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); font-variant-numeric: tabular-nums; }
-textarea { height: auto; padding: 9px 11px; min-height: 64px; resize: vertical; }
+input, select, textarea { font: inherit; font-size: 0.97rem; color: var(--ink); background: #fff; border: 1px solid var(--edge-2); border-radius: var(--radius-s); height: 44px; padding: 0 12px; width: 100%; min-width: 0; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); font-variant-numeric: tabular-nums; }
+textarea { height: auto; padding: 10px 12px; min-height: 64px; resize: vertical; }
 input:hover, select:hover { border-color: var(--ink-3); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255,180,58,.28); }
-input::placeholder { color: #666b73; }
-input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--pylon); padding: 0; }
-input.cell { height: 32px; padding: 0 8px; font-size: 0.88rem; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 14px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--water); box-shadow: 0 0 0 3px rgba(45,93,138,.18); }
+input::placeholder { color: #767b80; }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--forest); padding: 0; }
+input.cell { height: 34px; padding: 0 8px; font-size: 0.9rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px 16px; }
 .form-grid .wide { grid-column: span 2; }
 .form-grid .full { grid-column: 1 / -1; }
-.check { flex-direction: row !important; align-items: center; gap: 9px !important; color: var(--ink) !important; font-size: 0.92rem !important; padding-top: 22px; }
-.formbox { background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; animation: drop .22s var(--ease); }
+.check { flex-direction: row !important; align-items: center; gap: 9px !important; color: var(--ink) !important; font-size: 0.94rem !important; padding-top: 24px; }
+.formbox { background: var(--sheet); border: 1px solid var(--edge-2); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; box-shadow: 0 6px 22px rgba(32,38,43,.08); animation: drop .26s var(--ease); }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
-.seg { display: inline-flex; background: var(--sunken); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 2px; flex-wrap: wrap; }
-.seg button { all: unset; padding: 7px 14px; border-radius: 6px; font-weight: 600; font-size: 0.88rem; color: var(--ink-2); cursor: pointer; }
+.seg { display: inline-flex; background: var(--sunken); border: 1px solid var(--edge); border-radius: 12px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { all: unset; padding: 8px 15px; border-radius: 9px; font-weight: 650; font-size: 0.9rem; color: var(--ink-2); cursor: pointer; }
 .seg button:hover { color: var(--ink); }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(27,31,36,.12); }
-.seg button:focus-visible { outline: 2px solid var(--amber); }
+.seg button[aria-pressed="true"] { background: var(--sheet); color: var(--forest); box-shadow: 0 1px 3px rgba(32,38,43,.12); }
+.seg button:focus-visible { outline: 2.5px solid var(--water); }
 
 /* ---------- Status ---------- */
-.tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 650; background: var(--sunken); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
-.tag.good { background: var(--green-tint); color: var(--green); border-color: #bfe3cb; }
-.tag.bad { background: var(--red-tint); color: var(--red); border-color: #f1c3bd; }
-.tag.warn { background: var(--amber-tint); color: var(--amber); border-color: #f1d6a6; }
-.tag.dark { background: var(--pylon); color: var(--pylon-ink); border-color: var(--pylon); }
+.tag { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 650; background: var(--sunken); color: var(--ink-2); border: 1px solid var(--edge); white-space: nowrap; }
+.tag.good { background: var(--green-tint); color: var(--green); border-color: #c4dccd; }
+.tag.bad { background: var(--red-tint); color: var(--red); border-color: #efc6ba; }
+.tag.warn { background: var(--amber-tint); color: var(--amber); border-color: #ecd98f; }
+.tag.dark { background: var(--forest); color: var(--forest-ink); border-color: var(--forest); }
 .tag svg.i { width: 14px; height: 14px; }
 .warns { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-.warn-line { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; font-weight: 550; color: var(--amber); }
+.warn-line { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--amber); }
 .warn-line.bad { color: var(--red); }
-.ok-line { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; font-weight: 550; color: var(--green); margin-top: 12px; }
+.ok-line { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--green); margin-top: 12px; }
 
 /* ---------- Tabellen ---------- */
-.table-wrap { overflow-x: auto; margin: 0 -18px; padding: 0 18px; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th { text-align: left; font-size: 0.76rem; font-weight: 650; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; letter-spacing: 0.01em; }
-td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table-wrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th { text-align: left; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); padding: 9px 10px; border-bottom: 1.5px solid var(--edge-2); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--sunken); vertical-align: middle; }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: var(--sunken); }
+tbody tr:hover td { background: #fdfcf7; }
 td.right, th.right { text-align: right; }
-tfoot td { font-weight: 700; border-top: 1px solid var(--line-2); border-bottom: 0; }
+tfoot td { font-weight: 750; border-top: 1.5px solid var(--edge-2); border-bottom: 0; }
 tr.current td { background: var(--amber-tint); }
 .trunc { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.empty { padding: 26px 18px; text-align: center; color: var(--ink-2); border: 1px dashed var(--line-2); border-radius: var(--radius); background: var(--sunken); }
-.empty b { display: block; color: var(--ink); margin-bottom: 4px; }
+.empty { padding: 28px 20px; text-align: center; color: var(--ink-2); border: 1.5px dashed var(--edge-2); border-radius: var(--radius); background: var(--sheet); }
+.empty b { display: block; color: var(--ink); margin-bottom: 4px; font-size: 1.02rem; }
 
 /* ---------- Tourtage ---------- */
-.daylist { display: flex; flex-direction: column; gap: 6px; }
-.daybtn { all: unset; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: border-color .16s var(--ease), background .16s var(--ease); }
-.daybtn:hover { border-color: var(--ink-3); }
-.daybtn[aria-current="true"] { border-color: var(--pylon); background: #fff; box-shadow: inset 0 0 0 1px var(--pylon); }
-.daybtn:focus-visible { outline: 2px solid var(--amber); }
-.daybtn .d { text-align: center; line-height: 1.05; }
-.daybtn .d b { display: block; font-family: var(--digits); font-size: 1.45rem; }
-.daybtn .d span { font-size: 0.72rem; font-weight: 650; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.daylist { display: flex; flex-direction: column; gap: 8px; }
+.daybtn { all: unset; display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; padding: 11px 13px; border-radius: var(--radius); border: 1px solid var(--edge); background: var(--sheet); cursor: pointer; transition: border-color .16s var(--ease), box-shadow .16s var(--ease); }
+.daybtn:hover { border-color: var(--edge-2); box-shadow: var(--shadow); }
+.daybtn[aria-current="true"] { border-color: var(--forest); box-shadow: inset 0 0 0 1.5px var(--forest); }
+.daybtn:focus-visible { outline: 2.5px solid var(--water); }
+.daybtn .d { text-align: center; line-height: 1.05; padding: 6px 0; border-radius: 10px; background: var(--sunken); }
+.daybtn[aria-current="true"] .d { background: var(--forest); color: var(--forest-ink); }
+.daybtn .d b { display: block; font-size: 1.4rem; font-weight: 800; }
+.daybtn .d span { font-size: 0.74rem; font-weight: 650; }
 .daybtn .t { min-width: 0; }
-.daybtn .t b { display: block; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.daybtn .t span { font-size: 0.8rem; color: var(--ink-2); }
-.daybtn.past { opacity: .72; }
+.daybtn .t b { display: block; font-size: 0.96rem; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daybtn .t span { font-size: 0.82rem; color: var(--ink-2); }
+.daybtn.past { opacity: .7; }
 
-/* Linie: Tourtag als Strecke mit Stationen */
-.linie { position: relative; margin: 6px 0 0; padding: 0; list-style: none; }
-.halt { position: relative; display: grid; grid-template-columns: 58px 26px 1fr; gap: 0 12px; min-height: 46px; }
-.halt .zeit { font-family: var(--digits); font-weight: 700; font-size: 1.05rem; text-align: right; padding-top: 1px; }
-.halt .zeit small { display: block; font-family: var(--font); font-weight: 500; font-size: 0.72rem; color: var(--ink-3); }
+/* Signatur: der Tourtag als Straße auf dem Kartenblatt */
+.linie { position: relative; margin: 8px 0 0; padding: 0; list-style: none; }
+.halt { position: relative; display: grid; grid-template-columns: 60px 28px 1fr; gap: 0 12px; min-height: 48px; }
+.halt .zeit { font-weight: 800; font-size: 1.05rem; text-align: right; padding-top: 1px; }
+.halt .zeit small { display: block; font-weight: 500; font-size: 0.74rem; color: var(--ink-3); }
 .halt .spur { position: relative; display: flex; justify-content: center; }
-.halt .spur::before { content: ""; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--pylon); border-radius: 2px; }
+.halt .spur::before { content: ""; position: absolute; top: 0; bottom: 0; width: 9px; border-radius: 5px; background: var(--autobahn); box-shadow: inset 0 0 0 2.5px var(--autobahn), inset 0 0 0 9px var(--road); }
 .halt:first-child .spur::before { top: 10px; }
 .halt:last-child .spur::before { bottom: calc(100% - 12px); }
-.halt.zug .spur::before, .halt.next-zug .spur::before { background: none; width: 0; border-left: 2px dashed var(--ink-3); }
-.halt .punkt { position: relative; z-index: 1; width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; background: var(--surface); border: 4px solid var(--pylon); }
-.halt.end .punkt { width: 20px; height: 20px; margin-top: 1px; background: var(--led-amber); border-color: var(--pylon); }
-.halt .info { padding-bottom: 14px; min-width: 0; }
-.halt .info b { font-size: 0.95rem; }
-.halt .info .mute { font-size: 0.84rem; }
-.fahrt { margin: 8px 0 4px; padding: 10px 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-s); display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 0.86rem; }
-.fahrt .preis { font-family: var(--digits); font-weight: 700; font-size: 1.1rem; }
+.halt.zug .spur::before, .halt.next-zug .spur::before { background: none; box-shadow: none; width: 0; border-radius: 0; border-left: 2.5px dashed var(--water); }
+.halt .punkt { position: relative; z-index: 1; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: #fff; border: 3.5px solid var(--ink); }
+.halt.zug .punkt, .halt.next-zug .punkt { border-color: var(--water); }
+.halt.end .punkt { width: 22px; height: 22px; margin-top: 0; background: var(--road); border-color: var(--ink); }
+.halt .info { padding-bottom: 16px; min-width: 0; }
+.halt .info > b { font-size: 1rem; font-weight: 750; }
+.halt .info .mute { font-size: 0.86rem; }
+.fahrt { margin: 8px 0 4px; padding: 11px 13px; background: var(--paper); border: 1px solid var(--edge); border-radius: var(--radius-s); display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 0.88rem; }
+.fahrt .preis { font-weight: 800; font-size: 1.15rem; }
+/* Löschen steht abgesetzt von den übrigen Werkzeugen */
 .order-tools { display: flex; gap: 4px; margin-left: auto; align-items: center; flex-wrap: wrap; }
-.order-tools select { height: 32px; width: auto; font-size: 0.84rem; padding: 0 8px; }
+.order-tools .danger { margin-left: 12px; }
+.order-tools select { height: 34px; width: auto; font-size: 0.86rem; padding: 0 8px; }
 
 /* Diagramm */
 .chart text { font-family: var(--font); font-size: 11px; fill: var(--ink-2); }
-.chart .ziel { stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--ink-2); margin-top: 8px; }
+.chart .ziel { stroke: var(--autobahn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--ink-2); margin-top: 8px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
 
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font-size: 0.92rem; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 9px 16px; font-size: 0.94rem; }
 .kv dt { color: var(--ink-2); }
-.kv dd { margin: 0; text-align: right; font-weight: 650; }
-.bar { height: 8px; background: var(--pylon-2); border-radius: 4px; overflow: hidden; margin-top: 6px; }
-.bar > span { display: block; height: 100%; background: var(--led-amber); border-radius: 4px; transition: width .4s var(--ease); }
-.bar.light { background: var(--line); }
-.todo { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.kv dd { margin: 0; text-align: right; font-weight: 700; }
+.bar { height: 9px; background: var(--sunken); border: 1px solid var(--edge); border-radius: 5px; overflow: hidden; margin-top: 6px; }
+.bar > span { display: block; height: 100%; background: var(--road); border-radius: 4px; transition: width .5s var(--ease); }
+.bar.light { background: var(--sunken); }
+.todo { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--sunken); font-size: 0.92rem; }
 .todo:last-child { border-bottom: 0; }
 .todo input { margin-top: 1px; flex: none; }
 .todo.done span { color: var(--ink-3); text-decoration: line-through; }
-.todo small { margin-left: auto; color: var(--ink-3); white-space: nowrap; padding-left: 10px; }
+.todo span { min-width: 0; overflow-wrap: anywhere; }
+.todo small { margin-left: auto; color: var(--ink-3); white-space: nowrap; padding-left: 10px; flex: none; }
 
-#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--pylon); color: var(--pylon-ink); padding: 12px 18px; border-radius: var(--radius); box-shadow: 0 10px 30px rgba(27,31,36,.3); font-weight: 550; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .25s var(--ease); z-index: 50; max-width: calc(100vw - 32px); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--forest); color: var(--forest-ink); padding: 13px 18px; border-radius: var(--radius); box-shadow: 0 10px 30px rgba(32,38,43,.25); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .3s var(--ease); z-index: 50; max-width: calc(100vw - 32px); }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.hint { font-size: 0.84rem; color: var(--ink-2); background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 10px 12px; }
+.hint { font-size: 0.86rem; color: var(--ink-2); background: var(--paper); border: 1px solid var(--edge); border-radius: var(--radius-s); padding: 11px 13px; }
 .hint b { color: var(--ink); }
+
+/* ---------- Übersicht: Kartenblatt des Tages zuerst ---------- */
+.dash { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); grid-template-areas: "blatt geld" "blatt akt"; gap: 18px; align-items: start; margin-bottom: 34px; }
+.dash .naechster { grid-area: blatt; }
+.dash .geld { grid-area: geld; display: grid; gap: 14px; }
+.dash .aktionen { grid-area: akt; display: flex; flex-direction: column; gap: 10px; }
+.dash .aktionen .btn { justify-content: center; }
+.dash .aktionen .btn.primary { height: 52px; font-size: 1.02rem; }
+.geldkarte { background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; }
+.geldkarte > span { font-size: 0.86rem; font-weight: 650; color: var(--ink-2); }
+.geldkarte b { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.geldkarte small { font-size: 0.84rem; font-weight: 600; color: var(--ink-2); }
+.geldkarte small.gut { color: var(--green); }
+.geldkarte small.schlecht { color: var(--red); }
+.abschnitt { font-size: 1.05rem; margin: 0 0 14px; color: var(--ink-2); }
+.stack > .panel + .panel, .stack > .tafel + .panel { margin-top: 0; }
+.tagzahlen { display: flex; gap: 22px; margin: -2px 0 6px; }
+.skizze { display: block; width: 100%; max-width: 520px; height: auto; margin: 4px 0 10px; }
+.skizze .strasse-rand { fill: none; stroke: var(--autobahn); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.skizze .strasse { fill: none; stroke: var(--road); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.skizze .bahn { fill: none; stroke: var(--water); stroke-width: 2.2; stroke-dasharray: 5 5; }
+.skizze .ortspunkt { fill: #fff; stroke: var(--ink); stroke-width: 3.2; }
+.skizze .ort { font-family: var(--font); font-size: 13px; font-weight: 800; fill: var(--ink); }
+.skizze .zugtext { font-family: var(--font); font-size: 11px; font-style: italic; fill: var(--water); }
+.fahrplan { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding-top: 10px; border-top: 1px solid var(--sunken); font-size: 0.94rem; }
+.fahrplan > b { font-weight: 800; }
+.fahrplan > .schild, .fahrplan > .tag { justify-self: end; }
+/* Auftragsnummer als Straßenschild */
+.schild { display: inline-block; padding: 1px 7px; border-radius: 5px; background: var(--water); color: #fff; font-size: 0.78rem; font-weight: 700; border: 1.5px solid #fff; box-shadow: 0 0 0 1.5px var(--water); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brand #brandTag { font-size: 1.08rem; white-space: nowrap; }
+.brand .tag-sub { display: block; font-size: 0.86rem; color: var(--forest-mute); margin-top: 2px; }
+.brand #syncline { display: block; font-size: 0.74rem; color: var(--forest-mute); margin-top: 6px; }
 
 /* ---------- iPhone ---------- */
 @media (max-width: 860px) {
-  .shell { grid-template-columns: 1fr; }
-  .rail { position: sticky; height: auto; flex-direction: row; align-items: center; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); z-index: 20; gap: 12px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: sticky; height: auto; flex-direction: row; align-items: center; padding: 14px 18px; padding-top: max(14px, env(safe-area-inset-top)); z-index: 20; gap: 12px; }
   .rail .nav { display: none; }
-  .main { padding: 18px 14px calc(96px + env(safe-area-inset-bottom)); }
-  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--pylon); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 30; }
-  .tabbar button { all: unset; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; font-size: 0.7rem; font-weight: 600; color: var(--pylon-mute); cursor: pointer; }
-  .tabbar button[aria-current="page"] { color: var(--pylon-ink); }
-  .tabbar button[aria-current="page"] svg { color: var(--led-amber); }
-  .tabbar svg.i { width: 22px; height: 22px; }
-  .g-2, .g-side, .g-dash { grid-template-columns: 1fr; }
-  h1 { font-size: 1.35rem; }
-  .led { font-size: 1.8rem; } .led.l { font-size: 2.4rem; } .led.xl { font-size: 3rem; }
+  .main { padding: 20px 14px calc(100px + env(safe-area-inset-bottom)); }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--sheet); border-top: 1px solid var(--edge); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 30; }
+  .tabbar button { all: unset; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; font-size: 0.72rem; font-weight: 650; color: var(--ink-3); cursor: pointer; }
+  .tabbar button[aria-current="page"] { color: var(--forest); font-weight: 800; }
+  .tabbar button[aria-current="page"] svg { color: var(--autobahn); }
+  .tabbar svg.i { width: 23px; height: 23px; }
+  .g-2, .g-side, .g-dash { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 1.5rem; }
+  .led { font-size: 1.7rem; } .led.l { font-size: 2.2rem; } .led.xl { font-size: 2.6rem; }
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-grid .wide { grid-column: 1 / -1; }
-  .halt { grid-template-columns: 48px 22px 1fr; gap: 0 8px; }
+  .halt { grid-template-columns: 50px 24px 1fr; gap: 0 8px; }
   .check-grid > .tafel { order: -1; }
   .touren-grid > .day-detail { order: -1; }
-  .panel { padding: 14px; }
-  .table-wrap { margin: 0 -14px; padding: 0 14px; }
+  .dash { grid-template-columns: minmax(0, 1fr); grid-template-areas: "blatt" "geld" "akt"; gap: 14px; margin-bottom: 28px; }
+  .dash .geld { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .geldkarte { padding: 13px 14px; }
+  .geldkarte b { font-size: 1.45rem; }
+  .nur-gross { display: none !important; }
+  .page-head .row .btn:not(.primary) { flex: 1 1 0; justify-content: center; }
+  .brand #syncline { display: none; }
+  .panel + .panel { margin-top: 0; }
+  .panel { padding: 16px; }
+  .table-wrap { margin: 0 -16px; padding: 0 16px; }
+  .page-head .row { width: 100%; }
+  .page-head .row .btn.primary { flex: 1 1 100%; justify-content: center; height: 48px; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .rail, .tabbar, .btn, #toast { display: none !important; } .shell { display: block; } .panel { box-shadow: none; } }
@@ -245,7 +293,7 @@ tr.current td { background: var(--amber-tint); }
 <body>
 <div class="shell">
   <aside class="rail">
-    <div class="brand"><b>Überführung</b><span id="syncline">Touren &amp; Buchhaltung</span></div>
+    <div class="brand"><b id="brandTag">Überführung</b><span class="tag-sub" id="brandSub">Touren &amp; Buchhaltung</span><span id="syncline">Touren &amp; Buchhaltung</span></div>
     <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
   </aside>
   <main class="main" id="main" tabindex="-1"></main>
@@ -254,6 +302,7 @@ tr.current td { background: var(--amber-tint); }
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="inboxFile" accept="application/json,.json" hidden>
+<input type="file" id="shotFile" accept="image/*" multiple hidden>
 
 <script src="calc.js"></script>
 <script src="seed.js"></script>
@@ -324,6 +373,7 @@ const ledNum = (n, d = 2) => { const [a, b] = dec(n, d).split(','); return d ? e
 
 // ---------- Icons (eine Strichstärke) ----------
 const ICONS = {
+  shot: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   dash: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
   fuel: '<line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
@@ -372,6 +422,10 @@ function render() {
   document.getElementById('tabbar').innerHTML = navHTML(true);
   document.getElementById('main').innerHTML = ({ start: vStart, touren: vTouren, check: vCheck, buch: vBuch, setup: vSetup })[ui.view]();
   document.title = VIEWS.find((v) => v.id === ui.view).label + ' · Überführung';
+  // Kopf: heutiges Datum und was als Nächstes ansteht
+  const nd = defaultDay(), nday = D.days.find((d) => d.date === nd), np = nday ? planOf(nday) : null;
+  document.getElementById('brandTag').textContent = dObj(todayISO()).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('brandSub').textContent = np && np.anzahl ? (nday.date === todayISO() ? 'Heute' : fmtDay(nday.date)) + ': ' + np.anzahl + (np.anzahl === 1 ? ' Auftrag' : ' Aufträge') + ' · ' + money(np.netto) : 'Keine Tour geplant';
 }
 
 // ---------- Übersicht ----------
@@ -382,48 +436,69 @@ function vStart() {
   const ruecklage = C.r2(m.filter((x) => x.monat <= mk).reduce((a, x) => a + x.ruecklage, 0));
   const offen = D.einnahmen.filter((e) => !e.erhaltenAm && e.brutto);
   const nd = defaultDay(), day = D.days.find((d) => d.date === nd);
+  const p = day ? planOf(day) : null;
   const todos = D.checkliste.filter((c) => !c.done).slice(0, 5);
-  let html = '<div class="page-head"><div><h1>' + esc(monName(mk)) + '</h1><p class="mute">Stand ' + esc(fmtDate(todayISO())) + ' · alle Werte rechnen sich aus Tourtagen und Buchungen.</p></div>'
-    + '<div class="row"><button class="btn" data-act="go" data-v="check">' + ic('fuel') + 'Auftrag prüfen</button><button class="btn primary" data-act="go" data-v="touren">' + ic('route') + 'Tourtage planen</button></div></div>';
-  html += '<div class="grid g-dash"><div class="stack">';
   const kvAktiv = mk >= s.kvAb;
+  // 1. Das Kartenblatt des nächsten Tourtags
+  let html = '<div class="dash">';
+  html += '<section class="panel naechster"><div class="panel-head"><h2>' + (day ? (day.date === todayISO() ? 'Heute · ' : 'Nächster Tourtag · ') + esc(fmtDay(day.date)) : 'Nächster Tourtag') + '</h2>'
+    + (day ? '<button class="btn sm" data-act="open-day" data-date="' + esc(day.date) + '">Öffnen</button>' : '') + '</div>';
+  if (day) {
+    const wdN = dObj(day.date).getDay();
+    if (wdN === 1 || wdN === 5) html += '<p class="warn-line" style="margin:-6px 0 12px">' + ic('alert') + 'Montag/Freitag ist Minijob-Tag.</p>';
+    html += p.anzahl ? miniDay(p, day) : '<div class="empty"><b>Noch keine Aufträge an diesem Tag.</b>Screenshot eines Auftrags einfügen oder in ONLOGIST ab ' + esc(day.start || 'deiner Startstadt') + ' suchen.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="shot">' + ic('shot') + 'Screenshot einfügen</button></div></div>';
+  } else html += '<div class="empty"><b>Kein Tourtag geplant.</b>Füg den Screenshot eines Auftrags ein – der Tag entsteht von selbst.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="shot">' + ic('shot') + 'Screenshot einfügen</button><button class="btn" data-act="form" data-kind="day">' + ic('plus') + 'Tourtag anlegen</button></div></div>';
+  html += '</section>';
+  // 2. Zwei Geldkarten + Hauptaktion
+  html += '<div class="geld">'
+    + '<div class="geldkarte"><span>' + (p && p.anzahl ? 'Netto ' + (day.date === todayISO() ? 'heute' : 'am ' + esc(fmtDay(day.date).split(',')[0])) : 'Netto nächster Tag') + '</span><b class="num">' + money(p ? p.netto : 0) + '</b>'
+    + (p && p.anzahl ? '<small class="' + (p.eh >= s.minEh ? 'gut' : 'schlecht') + '">' + dec(p.eh, 0) + ' €/Std. · ' + (p.netto >= s.tagesziel ? 'Tagesziel erreicht' : 'Ziel ' + dec(s.tagesziel, 0) + ' €') + '</small>' : '<small>noch nichts geplant</small>') + '</div>'
+    + '<div class="geldkarte"><span>Gewinn ' + esc(MONL[+mk.slice(5) - 1]) + '</span><b class="num">' + money(cur.gewinn) + '</b><small>' + cur.touren + ' Tour' + (cur.touren === 1 ? '' : 'en') + ' · ' + money(cur.einnahmen) + ' Einnahmen</small></div>'
+    + '</div>';
+  html += '<div class="aktionen"><button class="btn primary" data-act="shot">' + ic('shot') + 'Screenshot einfügen</button><button class="btn nur-gross" data-act="go" data-v="check">' + ic('fuel') + 'Auftrag prüfen</button><button class="btn nur-gross" data-act="go" data-v="touren">' + ic('route') + 'Tourtage</button></div>';
+  html += '</div>';
+  // 3. Details darunter: Monat, Rücklage, Verlauf, Aufgaben
+  html += '<h2 class="abschnitt">Dein ' + esc(monName(mk)) + ' im Detail</h2><div class="grid g-dash"><div class="stack">';
   html += '<section class="tafel" aria-label="Monatswerte"><div class="tafel-head"><span>Gewinn nach KV</span><span>Ziel ' + money(s.zielNachKV) + '</span></div>'
-    + '<div class="tafel-lead"><span class="led xl ' + (cur.ziel ? 'good' : nachKV < 0 ? 'bad' : '') + '">' + ledNum(nachKV) + '</span><div class="bar"><span style="width:' + (quote * 100) + '%"></span></div><span class="lead-sub">' + Math.round(quote * 100) + ' % vom Monatsziel</span></div>'
+    + '<div class="tafel-lead"><span class="led l ' + (cur.ziel ? 'good' : nachKV < 0 ? 'bad' : '') + '">' + ledNum(nachKV) + '</span><div class="bar"><span style="width:' + (quote * 100) + '%"></span></div><span class="lead-sub">' + Math.round(quote * 100) + ' % vom Monatsziel' + (kvAktiv && nachKV < 0 ? ' · die KV-Schätzung zählt ab dem ersten Tag des Monats' : '') + '</span></div>'
     + (kvAktiv ? '<div class="tafel-row"><span class="lbl">Gewinn<small>Einnahmen ' + money(cur.einnahmen) + ' − Ausgaben ' + money(cur.ausgaben) + '</small></span><span class="led s ' + (cur.gewinn < 0 ? 'bad' : '') + '">' + ledNum(cur.gewinn) + '</span></div>'
       : '<div class="tafel-row"><span class="lbl">Einnahmen<small>Brutto nach Tourdatum</small></span><span class="led s">' + ledNum(cur.einnahmen) + '</span></div>'
       + '<div class="tafel-row"><span class="lbl">Ausgaben<small>Belege + Vorfinanzierung</small></span><span class="led s dim">' + ledNum(cur.ausgaben) + '</span></div>')
     + (kvAktiv ? '<div class="tafel-row"><span class="lbl">KV/PV geschätzt<small>' + dec(s.kvSatz * 100, 1) + ' % auf mind. ' + money(s.kvMin) + '</small></span><span class="led s">' + ledNum(cur.kv) + '</span></div>'
       : '<div class="tafel-row"><span class="lbl">KV/PV ab ' + esc(MON[+s.kvAb.slice(5) - 1]) + '<small>vorher keine Beiträge</small></span><span class="led s dim">—</span></div>')
-    + '<div class="tafel-row"><span class="lbl">Touren<small>gebuchte Überführungen</small></span><span class="led s">' + cur.touren + '</span></div></section>';
+    + '</section>';
   html += '<section class="panel"><div class="panel-head"><h2>Geld &amp; Rücklage</h2></div><dl class="kv">'
     + '<dt>Rücklage bis ' + esc(MON[+mk.slice(5) - 1]) + ' (KV-Nachzahlung + Steuer)</dt><dd class="num">' + money(ruecklage) + '</dd>'
     + '<dt>Noch nicht eingegangen</dt><dd class="num">' + money(offen.reduce((a, e) => a + C.num(e.brutto), 0)) + '</dd>'
     + '<dt>Gewinn ' + esc(mk.slice(0, 4)) + ' laut EÜR</dt><dd class="num">' + money(C.euer(D, mk.slice(0, 4)).gewinn) + '</dd></dl>'
     + (offen.length ? '<p class="hint" style="margin-top:12px"><b>' + offen.length + ' Zahlung' + (offen.length > 1 ? 'en' : '') + ' ohne Eingangsdatum.</b> Erst mit „Geld erhalten am“ zählt die Einnahme in der EÜR. <a href="#buch" data-act="go" data-v="buch">Eintragen</a></p>' : '')
     + '</section></div><div class="stack">';
-  // nächster Tourtag
-  html += '<section class="panel"><div class="panel-head"><h2>' + (day ? 'Nächster Tourtag · ' + esc(fmtDay(day.date)) : 'Nächster Tourtag') + '</h2>'
-    + (day ? '<button class="btn sm" data-act="open-day" data-date="' + esc(day.date) + '">Öffnen</button>' : '') + '</div>';
-  if (day) {
-    const p = planOf(day);
-    const wdN = dObj(day.date).getDay();
-    if (wdN === 1 || wdN === 5) html += '<p class="warn-line" style="margin:-6px 0 12px">' + ic('alert') + 'Montag/Freitag ist Minijob-Tag.</p>';
-    html += p.anzahl ? miniDay(p, day) : '<div class="empty"><b>Noch keine Aufträge an diesem Tag.</b>Suche in ONLOGIST ab ' + esc(day.start || 'deiner Startstadt') + ' im Umkreis 20–50 km.</div>';
-  } else html += '<div class="empty"><b>Kein Tourtag geplant.</b>Lege unter „Tourtage“ einen Tag an.</div>';
-  html += '</section>';
   html += '<section class="panel"><div class="panel-head"><h2>Monatsverlauf</h2><span class="small mute">Gewinn nach KV, Linie = Ziel</span></div>' + chart(m, mk) + '</section>';
   html += '<section class="panel"><div class="panel-head"><h2>Als Nächstes</h2><button class="btn sm ghost" data-act="go" data-v="setup">Alle Aufgaben</button></div>'
     + (todos.length ? todos.map((c) => todoRow(c)).join('') : '<p class="mute">Alles erledigt.</p>') + '</section>';
   html += '</div></div>';
   return html;
 }
+// Kartenskizze des Tages: Orte als Punkte, Straße knickt nur in 45°, Zug zurück blau gestrichelt
+function routeSkizze(p) {
+  const stops = [];
+  p.rows.forEach((r) => { const a = ort(r.order.von), b = ort(r.order.nach); if (stops[stops.length - 1] !== a) stops.push(a); stops.push(b); });
+  const n = stops.length, W = 360, pad = 34, top = 30, bot = 92;
+  const step = n > 1 ? (W - 2 * pad) / (n - 1) : 0, dy = Math.min(bot - top, step * 0.7);
+  const pts = stops.map((s, i) => [pad + i * step, i % 2 ? bot - dy : bot]);
+  let d = 'M' + pts[0].join(' ');
+  for (let i = 1; i < n; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dx = Math.abs(y1 - y0), mid = (x0 + x1) / 2; d += ' L' + (mid - dx / 2) + ' ' + y0 + ' L' + (mid + dx / 2) + ' ' + y1 + ' L' + x1 + ' ' + y1; }
+  const zurueck = n > 1 && stops[n - 1] !== stops[0] ? '<path d="M' + pts[n - 1][0] + ' ' + (pts[n - 1][1] + 14) + ' L' + pts[0][0] + ' ' + (bot + 14) + '" class="bahn"/><text x="' + (W / 2) + '" y="' + (bot + 28) + '" text-anchor="middle" class="zugtext">Zug</text>' : '';
+  const lbl = stops.map((s, i) => { const [x, y] = pts[i]; const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'; const ty = y === bot ? y - 14 : y - 14; return '<text x="' + (anchor === 'start' ? x - 8 : anchor === 'end' ? x + 8 : x) + '" y="' + ty + '" text-anchor="' + anchor + '" class="ort">' + esc(s) + '</text>'; }).join('');
+  return '<svg class="skizze" viewBox="0 0 ' + W + ' ' + (bot + 34) + '" role="img" aria-label="Route: ' + esc(stops.join(' → ')) + '">' + zurueck
+    + '<path d="' + d + '" class="strasse-rand"/><path d="' + d + '" class="strasse"/>'
+    + pts.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="7" class="ortspunkt"/>').join('') + lbl + '</svg>';
+}
 function miniDay(p, day) {
-  return '<div class="row" style="gap:18px;margin-bottom:10px">'
-    + stat('Netto', money(p.netto)) + stat('€/Std.', dec(p.eh) + ' €', p.eh >= D.settings.minEh ? 'good' : 'bad') + stat('Los', C.fmtTime(p.los)) + stat('Zurück', C.fmtTime(p.zurueck)) + '</div>'
-    + '<ol class="linie" aria-label="Ablauf des Tages">' + halt(C.fmtTime(p.los), 'zu Hause', '<b>Los</b>', 'zug')
-    + p.rows.map((r) => halt(C.fmtTime(r.abfahrt), 'Abholung', '<b>' + esc(ort(r.order.von)) + '</b> ' + statusTag(r.order.status) + '<div class="mute">' + esc(r.order.km) + ' km · ' + money(r.netto) + ' netto</div>', '')
-      + halt(C.fmtTime(r.ankunft), 'Ankunft', '<b>' + esc(ort(r.order.nach)) + '</b>', r.last ? 'zug' : '')).join('')
-    + halt(C.fmtTime(p.zurueck), 'zu Hause', '<b>Zurück</b>', 'end') + '</ol>'
+  return '<div class="tagzahlen">' + stat('Strecke', dec(p.km, 0) + ' km') + stat('Los', C.fmtTime(p.los)) + stat('Zurück', C.fmtTime(p.zurueck)) + '</div>'
+    + routeSkizze(p)
+    + '<div class="fahrplan">' + p.rows.map((r) => '<b class="num">' + esc(C.fmtTime(r.abfahrt)) + '</b><span>' + esc(ort(r.order.von)) + ' → ' + esc(ort(r.order.nach)) + ' <span class="mute">· ' + money(r.netto) + '</span></span>' + (r.order.auftragsId ? '<span class="schild">' + esc(r.order.auftragsId) + '</span>' : statusTag(r.order.status))).join('')
+    + '<b class="num">' + esc(C.fmtTime(p.zurueck)) + '</b><span>zu Hause</span><span class="mute small">Zug</span></div>'
     + warnList(p);
 }
 const stat = (l, v, cls) => '<div><div class="small mute">' + esc(l) + '</div><div class="num" style="font-weight:700;font-size:1.1rem;' + (cls === 'good' ? 'color:var(--green)' : cls === 'bad' ? 'color:var(--red)' : '') + '">' + esc(v) + '</div></div>';
@@ -444,16 +519,16 @@ function chart(m, mk) {
   const y = (v) => pt + (max - v) / (max - min) * (H - pt - pb);
   const bw = (W - pl) / m.length;
   let g = '';
-  [min, 0, s.zielNachKV / 2, s.zielNachKV].filter((v, i, a) => a.indexOf(v) === i).forEach((v) => { g += '<text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + esc(new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(v)) + '</text><line x1="' + pl + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? '#8d929a' : '#dde1e5') + '"/>'; });
+  [min, 0, s.zielNachKV / 2, s.zielNachKV].filter((v, i, a) => a.indexOf(v) === i).forEach((v) => { g += '<text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + esc(new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(v)) + '</text><line x1="' + pl + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? '#6b7176' : '#efece2') + '"/>'; });
   m.forEach((x, i) => {
     const v = vals[i], x0 = pl + i * bw + bw * 0.18, w = bw * 0.64, y0 = y(Math.max(v, 0)), h = Math.abs(y(v) - y(0));
-    const col = x.monat > mk ? '#c3c8ce' : v < 0 ? '#e88b82' : x.ziel ? '#2f9e5f' : '#1b1f24';
-    g += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + Math.max(h, 1) + '" rx="3" fill="' + col + '"' + (x.monat === mk ? ' stroke="#ffb43a" stroke-width="2.5"' : '') + '><title>' + esc(monName(x.monat)) + ': ' + esc(money(v)) + '</title></rect>';
-    g += '<text x="' + (x0 + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle"' + (x.monat === mk ? ' style="font-weight:700;fill:#1a1c1f"' : '') + '>' + esc(narrow ? MON[+x.monat.slice(5) - 1].slice(0, 1) : MON[+x.monat.slice(5) - 1].replace('.', '')) + '</text>';
+    const col = x.monat > mk ? '#e4e1d4' : v < 0 ? '#e8a08d' : x.ziel ? '#2f6f4e' : '#2d5d8a';
+    g += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + Math.max(h, 1) + '" rx="3" fill="' + col + '"' + (x.monat === mk ? ' stroke="#d6452b" stroke-width="2.5"' : '') + '><title>' + esc(monName(x.monat)) + ': ' + esc(money(v)) + '</title></rect>';
+    g += '<text x="' + (x0 + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle"' + (x.monat === mk ? ' style="font-weight:700;fill:#20262b"' : '') + '>' + esc(narrow ? MON[+x.monat.slice(5) - 1].slice(0, 1) : MON[+x.monat.slice(5) - 1].replace('.', '')) + '</text>';
   });
   g += '<line class="ziel" x1="' + pl + '" x2="' + W + '" y1="' + y(s.zielNachKV) + '" y2="' + y(s.zielNachKV) + '"/>';
   return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Gewinn nach KV je Monat">' + g + '</svg>'
-    + '<div class="legend"><span><i style="background:#1b1f24"></i>unter Ziel</span><span><i style="background:#2f9e5f"></i>Ziel erreicht</span><span><i style="background:#e88b82"></i>Verlust</span><span><i style="background:#c3c8ce"></i>Prognose (nur KV)</span></div>';
+    + '<div class="legend"><span><i style="background:#2d5d8a"></i>unter Ziel</span><span><i style="background:#2f6f4e"></i>Ziel erreicht</span><span><i style="background:#e8a08d"></i>Verlust</span><span><i style="background:#e4e1d4"></i>Prognose (nur KV)</span></div>';
 }
 
 // ---------- Tourtage ----------
@@ -461,7 +536,8 @@ function vTouren() {
   if (!ui.day || !D.days.some((d) => d.date === ui.day)) ui.day = defaultDay();
   const t = todayISO();
   let html = '<div class="page-head"><div><h1>Tourtage</h1><p class="mute">Aufträge eines Tages in Fahr-Reihenfolge: die App rechnet Zeiten, Kette, Netto und prüft alles.</p></div>'
-    + '<div class="row"><button class="btn" data-act="inbox">' + ic('up2') + 'Aufträge aus Datei laden</button><button class="btn primary" data-act="form" data-kind="day">' + ic('plus') + 'Tourtag anlegen</button></div></div>';
+    + '<div class="row"><button class="btn primary" data-act="shot">' + ic('shot') + 'Screenshot einfügen</button><button class="btn nur-gross" data-act="inbox">' + ic('up2') + 'Aufträge aus Datei laden</button><button class="btn" data-act="form" data-kind="day">' + ic('plus') + 'Tourtag anlegen</button></div></div>'
+    + '<p class="small mute" style="margin:-10px 0 16px">Screenshot wählen, einfügen (⌘V) oder hineinziehen – der Auftrag trägt sich selbst ein.</p>';
   if (ui.form && ui.form.kind === 'day') html += formBox();
   html += '<div class="grid g-side touren-grid"><div class="daylist" role="list">';
   if (!D.days.length) html += '<div class="empty"><b>Noch keine Tourtage.</b>Lege oben deinen ersten Tag an.</div>';
@@ -539,7 +615,7 @@ function vCheck() {
     + qField('anreise', 'Anreise ab Haustür', 'Min.', 'numeric') + qField('heim', 'Heimreise bis Haustür', 'Min.', 'numeric')
     + qField('weg', 'Weg Bahnhof → Abholort', 'Min.', 'numeric') + '<label class="f">Zielort<input data-q="nach" value="' + esc(q.nach) + '" placeholder="z. B. 93059 Regensburg"></label></div>'
     + '<p class="hint" style="margin-top:16px">Als Anschlussauftrag in einer Kette? Anreise/Heimreise auf 0 setzen und nur den Weg vom letzten Ziel eintragen. Ganze Ketten planst du unter <a href="#touren" data-act="go" data-v="touren">Tourtage</a>.</p></section>';
-  html += '<section class="tafel" aria-live="polite"><div class="tafel-head"><span>Preistafel</span><span>Mindestens ' + money(s.minEh) + '/Std.</span></div>'
+  html += '<section class="tafel" aria-live="polite"><div class="tafel-head"><span>Lohnt sich der Auftrag?</span><span>Mindestens ' + money(s.minEh) + '/Std.</span></div>'
     + '<div class="tafel-row"><span class="lbl">€ / Std.<small>' + dec(r.std, 1) + ' h inkl. Übergabe + Reise</small></span><span class="led l ' + ledClass(r.eh) + '">' + ledNum(r.eh) + '</span></div>'
     + '<div class="tafel-row"><span class="lbl">Netto für dich<small>− Provision ' + money(r.provision) + ' − Versicherung ' + money(r.versicherung) + '</small></span><span class="led">' + ledNum(r.netto) + '</span></div>'
     + '<div class="tafel-row"><span class="lbl">€ / km<small>Listenpreis je km</small></span><span class="led s">' + ledNum(r.proKm) + '</span></div>'
@@ -659,7 +735,7 @@ const SYNC_TEXT = { aus: 'nur auf diesem Gerät', abgemeldet: 'nicht angemeldet'
 function showSync(st) {
   const el = document.getElementById('syncline'); if (!el) return;
   el.textContent = st.state === 'ok' ? 'synchron · ' + new Date(st.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : SYNC_TEXT[st.state];
-  el.style.color = st.state === 'fehler' ? 'var(--led-red)' : st.state === 'offline' ? 'var(--led-amber)' : '';
+  el.style.color = st.state === 'fehler' ? 'var(--road)' : st.state === 'offline' ? 'var(--forest-mute)' : '';
   if (ui.view === 'setup' && !ui.form && !/INPUT/.test((document.activeElement || {}).tagName || '')) render();
 }
 function syncPanel() {
@@ -680,7 +756,7 @@ const pushReady = () => 'serviceWorker' in navigator && 'PushManager' in window 
 function pushBlock() {
   const meins = D.geraete.find((g) => g._k === DEVICE_KEY);
   const andere = D.geraete.filter((g) => g._k !== DEVICE_KEY).map((g) => g.name).join(', ');
-  let h = '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><h3 style="margin-bottom:6px">Benachrichtigungen</h3>';
+  let h = '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--edge)"><h3 style="margin-bottom:6px">Benachrichtigungen</h3>';
   if (!pushReady() || !window.SYNC_CONFIG.pushKey) return h + '<p class="small mute">Auf diesem Gerät nicht möglich. Auf dem iPhone: die App vom Home-Bildschirm aus öffnen (iOS 16.4 oder neuer).</p></div>';
   h += '<p class="small mute" style="margin-bottom:10px">Der Auftrags-Check meldet neue passende Aufträge als Push.' + (andere ? ' Aktiv auch auf: ' + esc(andere) + '.' : '') + '</p>';
   return h + (meins && Notification.permission === 'granted'
@@ -824,6 +900,7 @@ const ACT = {
   },
   import: () => document.getElementById('importFile').click(),
   inbox: () => document.getElementById('inboxFile').click(),
+  shot: () => document.getElementById('shotFile').click(),
   reset: () => {
     if (Sync.user) return toast('Erst abmelden: Gelöschtes würde sonst auch auf deinen anderen Geräten gelöscht.');
     if (confirm('Alle Daten in diesem Browser löschen? Ohne exportierte Sicherung sind sie weg.')) { D = ensureKeys(clone(SEED)); persist(); lastSaved = clone(D); ui.day = null; render(); toast('Lokale Daten gelöscht.'); }
@@ -900,6 +977,58 @@ document.getElementById('inboxFile').addEventListener('change', async (e) => {
     toast(r.neu.length + ' neu' + (r.doppelt.length ? ', ' + r.doppelt.length + ' schon vorhanden' : '') + (r.fehler.length ? ', ' + r.fehler.length + ' fehlerhaft übersprungen' : '') + '.');
   } catch (err) { toast('Laden fehlgeschlagen: ' + err.message); }
 });
+// ---------- Screenshot-Import: Texterkennung auf dem Gerät (tesseract.js, Dateien in vendor/ocr) ----------
+let ocrWorker = null;
+function ladeOcr() {
+  if (ocrWorker) return ocrWorker;
+  const base = new URL('vendor/ocr/', location.href).href;
+  ocrWorker = new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = base + 'tesseract.min.js';
+    s.onload = () => Tesseract.createWorker('deu', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base.replace(/\/$/, ''), gzip: true }).then(ok, fail);
+    s.onerror = () => fail(new Error('Texterkennung nicht geladen (offline?)'));
+    document.head.appendChild(s);
+  });
+  ocrWorker.catch(() => { ocrWorker = null; });
+  return ocrWorker;
+}
+async function importShot(files) {
+  const bilder = [...files].filter((f) => /^image\//.test(f.type));
+  if (!bilder.length) return;
+  let letzter = null; const meldungen = [];
+  for (const [i, f] of bilder.entries()) {
+    toast('Lese Screenshot' + (bilder.length > 1 ? ' ' + (i + 1) + '/' + bilder.length : '') + ' …' + (ocrWorker ? '' : ' (beim ersten Mal ca. 10 Sek.)'));
+    try {
+      const { data } = await (await ladeOcr()).recognize(f);
+      // Ein Bild kann mehrere Auftragskarten enthalten: jede wird einzeln eingetragen
+      for (const p of C.parseAuftraegeText(data.text, todayISO())) {
+        try {
+          const r = C.uebernehmeScreenshot(D, p, newKey);
+          D.days = r.days; D.orders = r.orders; save();
+          letzter = r.order;
+          const fehlt = ['km', 'preis', 'von', 'nach'].filter((k) => r.order[k] === '' || r.order[k] == null);
+          meldungen.push('#' + r.order.auftragsId + (r.art === 'neu' ? ' eingetragen' : r.neu.length ? ' ergänzt (' + r.neu.join(', ') + ')' : ' schon vorhanden') + (fehlt.length ? ', fehlt noch: ' + fehlt.join(', ') : ''));
+        } catch (err) { meldungen.push((p.auftragsId ? '#' + p.auftragsId : 'Bild ' + (i + 1)) + ': ' + err.message); }
+      }
+    } catch (err) { console.error(err); meldungen.push('Bild ' + (i + 1) + ': ' + err.message + ' – bitte von Hand eintragen'); }
+  }
+  if (letzter) {
+    ui.view = 'touren'; ui.day = letzter.date; history.replaceState(null, '', '#touren/' + ui.day);
+    // Fehlt etwas, das die Rechnung verfälscht (Preis, km, An-/Heimreise), gleich das Formular öffnen
+    const tag = D.orders.filter((o) => o.date === letzter.date && o.status !== 'abgesagt').sort((a, b) => a.seq - b.seq);
+    const leer = (v) => v === '' || v == null;
+    const luecke = ['km', 'preis'].some((k) => leer(letzter[k])) || (tag[0] === letzter && leer(letzter.anreise)) || (tag[tag.length - 1] === letzter && leer(letzter.heim));
+    if (luecke) openForm('order', letzter._k); else render();
+  }
+  toast(meldungen.join(' · '));
+}
+document.getElementById('shotFile').addEventListener('change', (e) => { const fs = [...e.target.files]; e.target.value = ''; importShot(fs); });
+document.addEventListener('paste', (e) => {
+  if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
+  const fs = [...(e.clipboardData || {}).files || []].filter((f) => /^image\//.test(f.type));
+  if (fs.length) { e.preventDefault(); importShot(fs); }
+});
+document.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', (e) => { const fs = [...e.dataTransfer.files].filter((f) => /^image\//.test(f.type)); if (fs.length) { e.preventDefault(); importShot(fs); } });
 window.addEventListener('hashchange', () => { fromHash(); ui.form = null; render(); });
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !ui.form && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { pendingRender = false; render(); } }, 0));
 render();

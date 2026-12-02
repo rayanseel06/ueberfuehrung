@@ -218,6 +218,119 @@
     return { days, orders, neu, doppelt, fehler };
   }
 
+  // ---------- Screenshot-Import ----------
+  // Text aus der Texterkennung (ONLOGIST-Liste oder Auftragsdetail) -> Felder eines Auftrags. `heute` = 'JJJJ-MM-TT'.
+  const MONATE = { jan: 1, feb: 2, mär: 3, mae: 3, mar: 3, mrz: 3, apr: 4, mai: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dez: 12, dec: 12 };
+  const PREIS_WORT = /preis|vergütung|verguetung|sofortkauf|honorar|lohn|betrag|angebot/i;
+  function parseAuftragText(text, heute) {
+    const t = String(text || '').replace(/\r/g, '');
+    const lines = t.split('\n').map((s) => s.trim()).filter(Boolean);
+    const p = {};
+    const id = t.match(/(?:#|auftrag\w*[\s-]*(?:nummer|nr\.?|id)?[\s:.]*)\s*(\d{6,8})\b/i) || t.match(/\b(\d{7})\b/);
+    if (id) p.auftragsId = id[1];
+    const ag = t.match(/\|\s*([^|\n]+?)\s+\d+(?:[.,]\d+)?\s*km\b/i) || t.match(/^.*\b(?:GmbH|AG|SE|KG|e\.K\.)\b.*$/im);
+    if (ag) p.auftraggeber = (ag[1] || ag[0]).replace(/^[#\d\s|]+/, '').trim();
+    const km = t.match(/(\d{1,4}(?:[.,]\d+)?)\s*km\b/i);
+    if (km) p.km = +km[1].replace(',', '.');
+    // Preis: Zeile mit Preis-Wort zuerst, sonst der erste €-Betrag, der keine Gebühr ist
+    const euro = (s) => { const m = s.match(/(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|eur\b)|€\s*(\d{1,4}(?:[.,]\d{1,2})?)/i); return m ? +(m[1] || m[2]).replace(',', '.') : undefined; };
+    const pz = lines.find((l) => PREIS_WORT.test(l) && euro(l) != null) || lines.find((l) => euro(l) != null && !/gebühr|gebuehr|provision|versicherung|maut/i.test(l));
+    if (pz) p.preis = euro(pz);
+    // Route: „A → B“ (die Texterkennung macht aus dem Pfeil oft „=“, „->“ oder „»“), sonst die ersten zwei PLZ-Adressen
+    const route = lines.map((l) => l.match(/^([A-Za-zÄÖÜäöüß][\wÄÖÜäöüß .()'-]*?)\s+(?:→|->|—>|–>|=>|=|»|>|➔)\s+([A-Za-zÄÖÜäöüß][\wÄÖÜäöüß .()'-]*)$/)).find(Boolean);
+    if (route) { p.von = route[1].trim(); p.nach = route[2].trim(); }
+    else {
+      const adr = lines.filter((l) => /^\d{5}\s+[A-ZÄÖÜ]/.test(l));
+      if (adr[0]) p.von = adr[0];
+      if (adr[1]) p.nach = adr[1];
+    }
+    // Datum: „02. Dez.“ / „02.12.“ / „02.12.2026“; ohne Jahr das Jahr, das am nächsten an heute liegt (max. 2 Monate zurück)
+    const h = String(heute || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const mt = t.match(/\b(\d{1,2})\.\s*([A-Za-zä]{3})[a-zä]*\.?,?(?:\s+(\d{4}))?/);
+    const nm = t.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/);
+    let tag, mon, jahr;
+    if (mt && MONATE[mt[2].toLowerCase()]) { tag = +mt[1]; mon = MONATE[mt[2].toLowerCase()]; jahr = mt[3] && +mt[3]; }
+    else if (nm && +nm[2] >= 1 && +nm[2] <= 12) { tag = +nm[1]; mon = +nm[2]; jahr = nm[3] && (+nm[3] < 100 ? 2000 + +nm[3] : +nm[3]); }
+    if (tag && tag <= 31) {
+      if (!jahr) {
+        jahr = h ? +h[1] : new Date().getFullYear();
+        if (h && (jahr * 12 + mon) - (+h[1] * 12 + +h[2]) < -2) jahr++;
+      }
+      p.date = jahr + '-' + String(mon).padStart(2, '0') + '-' + String(tag).padStart(2, '0');
+    }
+    // Zeiten nur aus Zeilen mit Datum oder Zeit-Wort, nie die Uhr der Statusleiste
+    const zeitZeilen = lines.filter((l) => /\b\d{1,2}\.\s*(?:[A-Za-zä]{3}|\d{1,2}\.)|abhol|liefer|zustell|\bab\b|\bbis\b|uhr/i.test(l)).join('\n');
+    const zeiten = [...zeitZeilen.matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g)].map((m) => m[1].padStart(2, '0') + ':' + m[2]);
+    if (zeiten[0]) p.ab = zeiten[0];
+    if (zeiten.length > 1) p.bis = zeiten[zeiten.length - 1];
+    p.status = /zugewiesen|angenommen|bestätigt|bestaetigt|beauftragt/i.test(t) ? 'angenommen' : /erledigt|abgeschlossen|zugestellt|abgegeben/i.test(t) ? 'erledigt' : 'idee';
+    p.fehlt = ['auftragsId', 'date', 'von', 'nach', 'km', 'preis'].filter((k) => p[k] == null || p[k] === '');
+    return p;
+  }
+
+  // Ganzer Screenshot (z. B. Liste mit mehreren Karten) -> ein Auftrag je „# <ID>“-Block.
+  // Eine Status-Zeile direkt über der ID („zugewiesen“) gehört zur Karte darunter. Ohne „#“ ist alles ein Auftrag.
+  const STATUS_ZEILE = /^(zugewiesen|angenommen|bestätigt|bestaetigt|beauftragt|erledigt|abgeschlossen|offen|neu|storniert)$/i;
+  function parseAuftraegeText(text, heute) {
+    const lines = String(text || '').replace(/\r/g, '').split('\n').map((s) => s.trim()).filter(Boolean);
+    const starts = lines.map((l, i) => (/#\s*\d{6,8}\b/.test(l) ? i : -1)).filter((i) => i >= 0);
+    if (starts.length < 1) return [parseAuftragText(lines.join('\n'), heute)];
+    return starts.map((s, n) => {
+      const von = s > 0 && STATUS_ZEILE.test(lines[s - 1]) ? s - 1 : s;
+      let bis = n + 1 < starts.length ? starts[n + 1] : lines.length;
+      if (bis < lines.length && STATUS_ZEILE.test(lines[bis - 1]) && bis - 1 > s) bis--;
+      return parseAuftragText(lines.slice(von, bis).join('\n'), heute);
+    });
+  }
+
+  // Kurzer Ortsname aus dem Screenshot -> volle Adresse aus früheren Aufträgen (gleiche Strecke zuerst)
+  function volleAdressen(orders, von, nach) {
+    const n = (s) => String(s || '').toLowerCase();
+    const hat = (adr, kurz) => !!kurz && new RegExp('(^|[^a-zäöüß])' + n(kurz).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-zäöüß])').test(n(adr));
+    const alle = orders.slice().reverse();
+    const gleich = alle.find((o) => hat(o.von, von) && hat(o.nach, nach)) || alle.find((o) => hat(o.von, nach) && hat(o.nach, von));
+    if (gleich) return hat(gleich.von, von) ? [gleich.von, gleich.nach] : [gleich.nach, gleich.von];
+    const einzeln = (kurz) => { if (!kurz || /^\d{5}/.test(kurz)) return kurz; for (const o of alle) { if (hat(o.von, kurz)) return o.von; if (hat(o.nach, kurz)) return o.nach; } return kurz; };
+    return [einzeln(von), einzeln(nach)];
+  }
+
+  // Erkannten Auftrag eintragen: neue ID -> neuer Auftrag (+ Tourtag), bekannte ID -> nur leere Felder ergänzen.
+  // Gibt neue Listen zurück, verändert `data` nicht.
+  function uebernehmeScreenshot(data, p, makeKey) {
+    if (!p.auftragsId) throw new Error('keine Auftrags-ID im Screenshot gefunden');
+    const days = data.days.slice(), orders = data.orders.map((o) => Object.assign({}, o));
+    const alt = orders.find((o) => String(o.auftragsId) === p.auftragsId);
+    const [von, nach] = volleAdressen(data.orders, p.von, p.nach);
+    const felder = { von, nach, ab: p.ab, bis: p.bis, km: p.km, preis: p.preis };
+    if (alt) {
+      const neu = [];
+      Object.keys(felder).forEach((k) => { const v = felder[k]; if (v != null && v !== '' && (alt[k] == null || alt[k] === '' || (k === 'preis' && !num(alt[k])))) { alt[k] = v; neu.push(k); } });
+      if (p.status === 'erledigt' && alt.status !== 'erledigt') { alt.status = 'erledigt'; neu.push('status'); }
+      else if (p.status === 'angenommen' && alt.status === 'idee') { alt.status = 'angenommen'; neu.push('status'); }
+      // Auftrag verschoben (z. B. gestern geplant, heute gefahren): Datum folgt dem Screenshot, solange nicht erledigt
+      if (p.date && p.date !== alt.date && alt.status !== 'erledigt' && !alt.gebucht) {
+        alt.date = p.date;
+        alt.seq = orders.filter((x) => x !== alt && x.date === p.date).reduce((m, x) => Math.max(m, x.seq ?? -1), -1) + 1;
+        if (!days.some((d) => d.date === p.date)) days.push({ _k: makeKey(), date: p.date, start: (String(alt.von).match(/^\s*(?:\d{5})?\s*([^(,]+)/) || ['', ''])[1].trim(), zug: p.ab || '07:30' });
+        neu.push('datum');
+      }
+      return { days, orders, order: alt, art: 'ergaenzt', neu };
+    }
+    if (!p.date) throw new Error('kein Datum im Screenshot gefunden');
+    const amTag = orders.filter((o) => o.date === p.date && o.status !== 'abgesagt');
+    const seq = orders.filter((x) => x.date === p.date).reduce((m, x) => Math.max(m, x.seq ?? -1), -1) + 1;
+    const stadt = (String(von || '').match(/^\s*(?:\d{5})?\s*([^(,]+)/) || [])[1];
+    if (!days.some((d) => d.date === p.date)) days.push({ _k: makeKey(), date: p.date, start: stadt ? stadt.trim() : '', zug: p.ab || '07:30' });
+    const o = {
+      _k: makeKey(), id: 'o' + makeKey(), date: p.date, seq, status: p.status || 'idee', auftragsId: p.auftragsId, von: von || '', nach: nach || '',
+      ab: p.ab || '', bis: p.bis || '', weg: amTag.length ? 0 : '', km: p.km ?? '', preis: p.preis ?? '', extra: 0, anreise: '', heim: '',
+      notiz: [p.auftraggeber, p.ab && p.bis ? 'Zeitfenster ' + p.ab + '–' + p.bis : '', p.fehlt.length ? 'aus Screenshot, fehlt: ' + p.fehlt.join(', ') : 'aus Screenshot'].filter(Boolean).join(' · '),
+      quelle: 'screenshot',
+    };
+    orders.push(o);
+    return { days, orders, order: o, art: 'neu', neu: Object.keys(o) };
+  }
+
   // ---------- Sync ----------
   // Jedes Element trägt `_k` (Schlüssel) und `_t` (letzte Änderung, ms). Gelöschtes steht in `_tomb[_k] = Zeit`.
   // Einstellungen und kvGezahlt tragen ihre Zeit in `_st`. Neuere Änderung gewinnt; Löschen gewinnt, wenn es nicht älter ist.
@@ -241,7 +354,7 @@
   // und das letzte Ziel wieder am Startort oder in einem erlaubten Endort liegt.
   // Kandidat: { auftragsId, date, von, nach, ab, bis, km, preis, anreise, heim, weg? }  (anreise/heim in Min. ab/bis Wohnort)
   function findChains(cands, s, opts) {
-    opts = Object.assign({ maxTouren: 3, maxWartenH: 2, maxAnreise: 150, wege: {} }, opts || {});
+    opts = Object.assign({ maxTouren: 3, maxWartenH: 2, maxAnreise: 150, heimMoFr: 15, wege: {} }, opts || {});
     const byDate = {};
     cands.forEach((c) => { if (c && c.date && c.km > 0 && c.preis > 0) (byDate[c.date] = byDate[c.date] || []).push(c); });
     const out = {};
@@ -259,6 +372,8 @@
         const t = planDay({ date, start: ortName(first.von), zug: fmtTime(Math.max(0, ab0 - weg0 / 60)) }, orders, Object.assign({}, s, { limit: 99 }));
         const endeOk = ortName(last.nach) === ortName(first.von) || endortOk(last.nach, s.endorte);
         if (!endeOk || t.rows.some((r) => !r.puenktlich || r.warten > opts.maxWartenH) || t.eh < s.minEh) return;
+        // Mo/Fr = Minijob am Nachmittag: nur Ketten, die bis heimMoFr (15 Uhr) wieder zu Hause sind
+        if ([1, 5].includes(new Date(date + 'T12:00:00').getDay()) && t.zurueck > opts.heimMoFr) return;
         found.push({ auftragsIds: kette.map((c) => String(c.auftragsId)), touren: kette.length, netto: t.netto, std: r2(t.std), euroProStunde: r2(t.eh),
           los: fmtTime(t.los), zurueck: fmtTime(t.zurueck), strecke: kette.map((c) => ortName(c.von)).concat(ortName(last.nach)).join(' → ') });
       };
@@ -333,6 +448,6 @@
     return JSON.stringify(sortKeys(d));
   }
 
-  const api = { canonical, stampChanges, mergeDocs, r2, num, parseTime, fmtTime, abzugQuote, provision, versicherung, netto, endortOk, planDay, quickCheck, auszahlung, abzuegeVon, monthList, monate, euer, KATEGORIEN, nextId, bucheAuftrag, mergeInbox, findChains };
+  const api = { canonical, stampChanges, mergeDocs, r2, num, parseTime, fmtTime, abzugQuote, provision, versicherung, netto, endortOk, planDay, quickCheck, auszahlung, abzuegeVon, monthList, monate, euer, KATEGORIEN, nextId, bucheAuftrag, mergeInbox, findChains, parseAuftragText, parseAuftraegeText, uebernehmeScreenshot };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(typeof window !== 'undefined' ? window : globalThis);

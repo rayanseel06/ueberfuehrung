@@ -1,8 +1,8 @@
 // Offline-Start der App. HTML zuerst aus dem Netz (damit Updates ankommen), sonst aus dem Cache.
 // Anfragen an andere Server (Supabase) laufen nie über den Cache.
-const CACHE = 'ueberfuehrung-dd922a934e';
+const CACHE = 'ueberfuehrung-d7ce9b38e4';
 const FILES = ['./', 'index.html', 'calc.js', 'seed.js', 'config.js', 'sync.js', 'manifest.webmanifest',
-  'fonts/archivo-latin.woff2', 'fonts/archivo-latin-ext.woff2', 'fonts/archivo-narrow-latin.woff2', 'fonts/archivo-narrow-latin-ext.woff2',
+  'fonts/hanken-grotesk-latin.woff2', 'fonts/hanken-grotesk-latin-ext.woff2',
   'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
