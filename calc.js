@@ -439,6 +439,50 @@
     return { doc: out, warnungen };
   }
 
+  // ---------- Belege-Abgleich: echte Rechnungen (ONLOGIST-Provision, ERGO-Versicherung) -> gebuchte Ausgaben ----------
+  // Ein Beleg-Eintrag: { auftragsId, art: 'provision'|'versicherung', betrag (brutto), rechnungsNr, datei }
+  const euroZahl = (s) => +String(s).replace(/\./g, '').replace(',', '.');
+  // Text einer Rechnungs-PDF -> Einträge (eine PDF kann mehrere Aufträge enthalten)
+  function parseBelegText(text, datei) {
+    const t = String(text || ''), out = [];
+    if (/Provisionsforderung/i.test(t)) {
+      const ids = [...new Set([...t.matchAll(/#(\d{7})\b/g)].map((m) => m[1]))];
+      const rn = (t.match(/\b(Z\d{2}-\d+)\b/) || [])[1] || '';
+      const brutto = t.match(/Provisionsforderung\s*\(brutto\)\s*([\d.,]+)\s*€/i);
+      // shortcut: nur Rechnungen mit genau einem Auftrag; Sammelrechnungen landen als `unklar` im Bericht
+      if (ids.length === 1 && brutto) out.push({ auftragsId: ids[0], art: 'provision', betrag: euroZahl(brutto[1]), rechnungsNr: rn, datei });
+      else out.push({ unklar: true, datei, grund: ids.length + ' Aufträge in einer Provisionsrechnung' });
+    } else if (/GG-ONL-/.test(t)) {
+      for (const m of t.matchAll(/GG-ONL-(\d{2})-\s*(\d{7})\s+([\d.,]+)\s*€/g)) out.push({ auftragsId: m[2], art: 'versicherung', betrag: euroZahl(m[3]), rechnungsNr: 'GG-ONL-' + m[1] + '-' + m[2], datei });
+    }
+    return out;
+  }
+  // Schon einsortierte Datei (Ordner JJJJ-MM-TT_<Auftrag>_…, Name …_ONLOGIST_Provision_…_3-57EUR.pdf) -> Eintrag
+  function parseBelegPfad(pfad) {
+    const p = String(pfad || ''), id = (p.match(/(?:^|\/)\d{4}-\d{2}-\d{2}_(\d{7})_[^/]*\//) || [])[1];
+    const m = p.match(/_(ONLOGIST_Provision|ERGO_Versicherung)_([^/]+)_(\d+)-(\d{2})EUR\.pdf$/i);
+    if (!id || !m) return null;
+    return { auftragsId: id, art: /Provision/i.test(m[1]) ? 'provision' : 'versicherung', betrag: +(m[3] + '.' + m[4]), rechnungsNr: m[2], datei: p.split('/').pop() };
+  }
+  // Einträge mit den gebuchten Ausgaben vergleichen. Gibt neue Ausgaben-Liste zurück, verändert `data` nicht.
+  function belegAbgleich(data, eintraege) {
+    const KAT = { provision: 'Gebühren/Plattform', versicherung: 'Versicherung' };
+    const ausgaben = data.ausgaben.map((a) => Object.assign({}, a));
+    const aenderungen = [], stimmt = [], ohneBuchung = [];
+    for (const b of eintraege) {
+      if (!b || b.unklar) continue;
+      const auftrag = new RegExp('Auftrag ' + b.auftragsId + '\\b');
+      const e = data.einnahmen.find((x) => auftrag.test(x.notiz || ''));
+      const a = ausgaben.find((x) => x.kategorie === KAT[b.art] && ((e && e.rechnungsNr && x.ref === e.rechnungsNr) || auftrag.test(x.beschreibung || '')));
+      if (!a) { ohneBuchung.push(b); continue; }
+      if (r2(num(a.betrag)) === r2(b.betrag)) { stimmt.push(b); continue; }
+      aenderungen.push({ id: a.id, auftragsId: b.auftragsId, kategorie: a.kategorie, alt: num(a.betrag), neu: r2(b.betrag), datei: b.datei });
+      a.betrag = r2(b.betrag);
+      if (b.rechnungsNr && !String(a.beschreibung || '').includes(b.rechnungsNr)) a.beschreibung = (a.beschreibung || '') + ' · Rechnung ' + b.rechnungsNr;
+    }
+    return { ausgaben, aenderungen, stimmt, ohneBuchung };
+  }
+
   // Vergleichbare Form eines Stands (Reihenfolge egal), um unnötige Server-Schreibvorgänge zu sparen
   function canonical(doc) {
     const sortKeys = (v) => (Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = sortKeys(v[k]); return o; }, {}) : v);
@@ -448,6 +492,6 @@
     return JSON.stringify(sortKeys(d));
   }
 
-  const api = { canonical, stampChanges, mergeDocs, r2, num, parseTime, fmtTime, abzugQuote, provision, versicherung, netto, endortOk, planDay, quickCheck, auszahlung, abzuegeVon, monthList, monate, euer, KATEGORIEN, nextId, bucheAuftrag, mergeInbox, findChains, parseAuftragText, parseAuftraegeText, uebernehmeScreenshot };
+  const api = { canonical, stampChanges, mergeDocs, r2, num, parseTime, fmtTime, abzugQuote, provision, versicherung, netto, endortOk, planDay, quickCheck, auszahlung, abzuegeVon, monthList, monate, euer, KATEGORIEN, nextId, bucheAuftrag, mergeInbox, findChains, parseAuftragText, parseAuftraegeText, uebernehmeScreenshot, parseBelegText, parseBelegPfad, belegAbgleich };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(typeof window !== 'undefined' ? window : globalThis);

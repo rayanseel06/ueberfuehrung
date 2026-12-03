@@ -302,6 +302,7 @@ tr.current td { background: var(--amber-tint); }
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="inboxFile" accept="application/json,.json" hidden>
+<input type="file" id="belegeDir" webkitdirectory multiple hidden>
 <input type="file" id="shotFile" accept="image/*" multiple hidden>
 
 <script src="calc.js"></script>
@@ -662,7 +663,7 @@ function bEinnahmen() {
 }
 function bAusgaben() {
   const list = D.ausgaben.slice().sort((a, b) => String(b.datum).localeCompare(String(a.datum)) || String(b.id).localeCompare(String(a.id)));
-  let html = '<section class="panel"><div class="panel-head"><h2>Ausgaben</h2><div class="row"><button class="btn sm" data-act="csv" data-c="ausgaben">' + ic('down2') + 'CSV</button><button class="btn sm primary" data-act="form" data-kind="ausgabe">' + ic('plus') + 'Ausgabe</button></div></div>';
+  let html = '<section class="panel"><div class="panel-head"><h2>Ausgaben</h2><div class="row"><button class="btn sm" data-act="belege">' + ic('up2') + 'Belege-Ordner abgleichen</button><button class="btn sm" data-act="csv" data-c="ausgaben">' + ic('down2') + 'CSV</button><button class="btn sm primary" data-act="form" data-kind="ausgabe">' + ic('plus') + 'Ausgabe</button></div></div>';
   if (ui.form && ui.form.kind === 'ausgabe') html += formBox();
   if (!list.length) return html + '<div class="empty"><b>Noch keine Ausgaben.</b>Pro Beleg eine Zeile. Beleg-Nr. = Dateiname im Ordner „Belege 2026-27“.</div></section>';
   html += '<div class="table-wrap"><table><thead><tr><th>Beleg</th><th>Datum</th><th>Kategorie</th><th>Beschreibung</th><th>Tätigkeit</th><th class="right">Betrag</th><th></th></tr></thead><tbody>';
@@ -900,6 +901,7 @@ const ACT = {
   },
   import: () => document.getElementById('importFile').click(),
   inbox: () => document.getElementById('inboxFile').click(),
+  belege: () => document.getElementById('belegeDir').click(),
   shot: () => document.getElementById('shotFile').click(),
   reset: () => {
     if (Sync.user) return toast('Erst abmelden: Gelöschtes würde sonst auch auf deinen anderen Geräten gelöscht.');
@@ -966,6 +968,15 @@ document.getElementById('importFile').addEventListener('change', async (e) => {
 });
 let wasNarrow = window.innerWidth < 860;
 window.addEventListener('resize', () => { const n = window.innerWidth < 860; if (n !== wasNarrow) { wasNarrow = n; if (ui.view === 'start') render(); } });
+// Belege-Ordner (einsortierte Rechnungen mit Betrag im Dateinamen) -> gebuchte Provision/Versicherung korrigieren
+// shortcut: Browser liest nur Dateinamen, keinen PDF-Text; unsortierte PDFs prüft `node tools/inbox.mjs belege` auf dem Mac
+document.getElementById('belegeDir').addEventListener('change', (e) => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  const eintraege = files.map((f) => C.parseBelegPfad(f.webkitRelativePath || f.name)).filter(Boolean);
+  const r = C.belegAbgleich(D, eintraege);
+  if (r.aenderungen.length) { D.ausgaben = r.ausgaben; save(); render(); }
+  toast(eintraege.length ? (r.aenderungen.length ? r.aenderungen.map((a) => a.id + ' ' + a.kategorie + ': ' + a.alt.toFixed(2) + ' → ' + a.neu.toFixed(2) + ' €').join(' · ') : 'Alle ' + r.stimmt.length + ' Beträge stimmen.') + (r.ohneBuchung.length ? ' ' + r.ohneBuchung.length + ' Belege ohne Buchung (erst „Buchen“).' : '') : 'Keine einsortierten Rechnungen im Ordner gefunden.');
+});
 // Auftrags-Datei vom Auto-Check (auftraege-neu.json): neue Aufträge als „Idee“ einsortieren
 document.getElementById('inboxFile').addEventListener('change', async (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
